@@ -17,7 +17,7 @@ button{border:0;border-radius:10px;padding:10px 15px;font:inherit;font-weight:65
 @media(max-width:600px){.fields{grid-template-columns:1fr}.panel,.question{padding:15px}.toolbar{align-items:stretch}.toolbar button{flex:1}}
 @media print{header{background:#fff;color:#000;padding:10px}header p{color:#333}.panel button,.toolbar,.progress{display:none!important}body{background:#fff}.question{break-inside:avoid;box-shadow:none}}
 </style></head><body>
-<header><div class="wrap"><h1>TIMS 行銷企劃模擬考卷</h1><p>50 題單選｜作答後立即顯示正確答案與解析</p></div></header>
+<header><div class="wrap"><h1>TIMS 行銷企劃模擬考卷</h1><p>50 題單選｜每題 2 分，滿分 100 分｜作答後立即顯示正確答案與解析</p></div></header>
 <main>
 <section class="panel">
 <div class="fields">
@@ -25,7 +25,7 @@ button{border:0;border-radius:10px;padding:10px 15px;font:inherit;font-weight:65
 <label>學號<input id="studentId" type="text" placeholder="請輸入學號"></label>
 <label>姓名<input id="studentName" type="text" placeholder="請輸入姓名"></label>
 </div>
-<div class="toolbar" style="margin-top:16px"><div><b id="count">已作答 0 / 50 題</b><div class="small">每題選擇後立即判分，可隨時修改答案。</div></div><div><button class="secondary" id="reset">重新測驗</button> <button id="finish">交卷看總成績</button></div></div>
+<div class="toolbar" style="margin-top:16px"><div><b id="count">已作答 0 / 50 題</b><div class="small">每題 2 分，選擇後立即判分，可隨時修改答案；答對得 2 分，答錯得 0 分。</div></div><div><button class="secondary" id="reset">重新測驗</button> <button id="finish">交卷看總成績</button></div></div>
 <div class="progress"><div class="bar" id="bar"></div></div>
 </section>
 <div id="quiz"></div>
@@ -44,7 +44,7 @@ function render(){
  quiz.innerHTML="";
  questions.forEach((q,i)=>{
   const card=document.createElement("section");card.className="question";card.id="q"+i;
-  const head=document.createElement("div");head.className="qhead";head.innerHTML=`<span>第 ${i+1} 題</span><span>單選題</span>`;
+  const head=document.createElement("div");head.className="qhead";head.innerHTML=`<span>第 ${i+1} 題</span><span>單選題｜2 分</span>`;
   const title=document.createElement("h2");title.textContent=q[0];
   card.append(head,title);
   q[1].forEach((opt,j)=>{
@@ -63,19 +63,20 @@ function updateCard(i){
  const q=questions[i],ans=answers[i],correct=q[2],card=document.getElementById("q"+i),fb=document.getElementById("fb"+i);
  card.querySelectorAll(".option").forEach((el,j)=>{el.classList.toggle("correct",j===correct);el.classList.toggle("wrong",ans===j&&ans!==correct);});
  fb.className="feedback show "+(ans===correct?"good":"bad");
- fb.innerHTML=`<strong>${ans===correct?"答對了！":"答錯了！正確答案是 "+letters[correct]+"："+q[1][correct]}</strong><span>${q[3]}</span>`;
+ fb.innerHTML=`<strong>${ans===correct?"答對了！本題 +2 分":"答錯了！本題 0 分，正確答案是 "+letters[correct]+"："+q[1][correct]}</strong><span>${q[3]}</span>`;
 }
 function updateProgress(){let n=answers.filter(x=>x!==null).length;document.getElementById("count").textContent=`已作答 ${n} / 50 題`;document.getElementById("bar").style.width=(n/50*100)+"%";}
 function finish(){
  let n=answers.filter(x=>x!==null).length;if(n<50&&!confirm(`目前只作答 ${n} 題，仍要先看成績嗎？未作答題目不計分。`))return;
  let correct=answers.reduce((s,a,i)=>s+(a===questions[i][2]?1:0),0);
- document.getElementById("score").textContent=`${correct} / 50 分`;
- document.getElementById("summary").textContent=`已作答 ${n} 題｜答對 ${correct} 題｜答錯 ${answers.filter((a,i)=>a!==null&&a!==questions[i][2]).length} 題｜未作答 ${50-n} 題。`;
+ const totalScore=correct*2;
+ document.getElementById("score").textContent=`${totalScore} / 100 分`;
+ document.getElementById("summary").textContent=`已作答 ${n} 題｜答對 ${correct} 題（${totalScore} 分）｜答錯 ${answers.filter((a,i)=>a!==null&&a!==questions[i][2]).length} 題｜未作答 ${50-n} 題。每題 2 分，滿分 100 分。`;
  document.getElementById("result").style.display="block";document.getElementById("result").scrollIntoView({behavior:"smooth"});
 }
 function exportCSV(){
- const rows=[["班級",document.getElementById("className").value],["學號",document.getElementById("studentId").value],["姓名",document.getElementById("studentName").value],[],["題號","作答","正確答案","結果","解析"]];
- questions.forEach((q,i)=>rows.push([i+1,answers[i]===null?"未作答":letters[answers[i]]+" "+q[1][answers[i]],letters[q[2]]+" "+q[1][q[2]],answers[i]===null?"未作答":answers[i]===q[2]?"答對":"答錯",q[3]]));
+ const rows=[["班級",document.getElementById("className").value],["學號",document.getElementById("studentId").value],["姓名",document.getElementById("studentName").value],[],["總分（滿分100）",answers.reduce((s,a,i)=>s+(a===questions[i][2]?2:0),0)],[],["題號","作答","正確答案","結果","本題得分","解析"]];
+ questions.forEach((q,i)=>rows.push([i+1,answers[i]===null?"未作答":letters[answers[i]]+" "+q[1][answers[i]],letters[q[2]]+" "+q[1][q[2]],answers[i]===null?"未作答":answers[i]===q[2]?"答對":"答錯",answers[i]===q[2]?2:0,q[3]]));
  const csv="\\ufeff"+rows.map(r=>r.map(v=>`"${String(v??"").replaceAll('"','""')}"`).join(",")).join("\\r\\n");
  const a=document.createElement("a"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.href=url;a.download="TIMS行銷企劃模擬測驗作答紀錄.csv";a.click();URL.revokeObjectURL(url);
 }
