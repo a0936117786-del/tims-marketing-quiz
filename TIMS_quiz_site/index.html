@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TIMS 行銷企劃｜50題即時回饋模擬測驗</title>
+<style>
+:root{--ink:#263238;--muted:#69777d;--bg:#f4f6f3;--card:#fff;--accent:#28665e;--line:#e2e9e5;--good:#e6f5ed;--bad:#fff0ed}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;line-height:1.65}
+header{background:#214f49;color:#fff;padding:28px 18px}header .wrap,main{max-width:900px;margin:auto}h1{font-size:clamp(22px,4vw,32px);margin:0 0 5px}header p{margin:0;color:#d9e9e4}
+main{padding:20px 14px 60px}.panel,.question{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 15px;box-shadow:0 3px 14px #203b3210}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.fields label{font-size:13px;color:var(--muted)}input[type=text]{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.progress{height:8px;background:#e8eeeb;border-radius:20px;overflow:hidden;margin:12px 0}.bar{height:100%;width:0;background:var(--accent);transition:.2s}
+button{border:0;border-radius:10px;padding:10px 15px;font:inherit;font-weight:650;cursor:pointer;background:var(--accent);color:#fff}button.secondary{background:#e9efec;color:#31554f}button:disabled{opacity:.45;cursor:not-allowed}
+.qhead{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px}.question h2{font-size:17px;line-height:1.55;margin:8px 0 14px}
+.option{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer}
+.option:hover{border-color:#8aada5}.option input{margin-top:6px;accent-color:var(--accent)}.option.correct{background:var(--good);border-color:#8ac5a4}.option.wrong{background:var(--bad);border-color:#e6a49a}
+.feedback{display:none;margin-top:12px;padding:12px;border-radius:10px;background:#f1f5f3}.feedback.show{display:block}.feedback strong{display:block;margin-bottom:3px}.feedback.good strong{color:#176b43}.feedback.bad strong{color:#a33c30}
+.small{font-size:13px;color:var(--muted)}#result{display:none}.score{font-size:38px;font-weight:800;color:var(--accent)}.review-item{padding:12px 0;border-bottom:1px solid var(--line)}.review-item:last-child{border:0}
+@media(max-width:600px){.fields{grid-template-columns:1fr}.panel,.question{padding:15px}.toolbar{align-items:stretch}.toolbar button{flex:1}}
+@media print{header{background:#fff;color:#000;padding:10px}header p{color:#333}.panel button,.toolbar,.progress{display:none!important}body{background:#fff}.question{break-inside:avoid;box-shadow:none}}
+</style></head><body>
+<header><div class="wrap"><h1>TIMS 行銷企劃模擬考卷</h1><p>50 題單選｜作答後立即顯示正確答案與解析</p></div></header>
+<main>
+<section class="panel">
+<div class="fields">
+<label>班級<input id="className" type="text" placeholder="請輸入班級"></label>
+<label>學號<input id="studentId" type="text" placeholder="請輸入學號"></label>
+<label>姓名<input id="studentName" type="text" placeholder="請輸入姓名"></label>
+</div>
+<div class="toolbar" style="margin-top:16px"><div><b id="count">已作答 0 / 50 題</b><div class="small">每題選擇後立即判分，可隨時修改答案。</div></div><div><button class="secondary" id="reset">重新測驗</button> <button id="finish">交卷看總成績</button></div></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+</section>
+<div id="quiz"></div>
+<section class="panel" id="result">
+<h2>測驗結果</h2><div class="score" id="score"></div><p id="summary"></p>
+<div class="toolbar"><button id="reviewToggle" class="secondary">查看錯題與解析</button><button id="print">列印／另存 PDF</button><button id="export">匯出作答紀錄 CSV</button></div>
+<div id="review" style="display:none;margin-top:12px"></div>
+</section>
+<p class="small">提醒：本測驗依照提供的標準答案與解析製作，作答紀錄僅保存在目前瀏覽器頁面，不會自動傳送給老師或其他人。</p>
+</main>
+<script>
+const questions = [["可口可樂推出台灣限定「城市瓶」包裝，並結合實體展示、社群影片與網紅合作等多元行銷手法。此策略最能展現IMC中哪一原則？", ["一致性", "差異性", "補強性", "持續性"], 2, "透過不同媒體類型互相補強，提升整體宣傳效益，最能體現補強性原則。"], ["電商平台根據顧客過去的購買紀錄與瀏覽行為，即時預測購買意圖並給予不同價格。此作法最能體現哪一種定價策略？", ["使用量定價", "拍賣定價", "顧客導向定價", "差別定價"], 2, "顧客導向定價依據交易資料與消費者行為預測購買意圖，動態提供不同價格。"], ["企業第一次與消費者溝通時，若尚未建立產品價值就過度強調價格優惠，容易造成何種現象？", ["自我價格敏感度提高", "自我價格敏感度降低", "交叉價格敏感度為正", "交叉價格敏感度為負"], 0, "消費者容易形成以價格為主要判斷依據的習慣，使自我價格敏感度提高，限制未來獲利空間。"], ["盲測中消費者常偏好百事口味，但實際購買時卻願意為可口可樂支付較高價格。此現象說明品牌建構流程的哪一階段成果？", ["品牌知名度", "品牌形象", "品牌延伸", "品牌權益"], 3, "消費者願意支付品牌溢價，反映品牌權益累積所帶來的市場影響力。"], ["SONY以母品牌科技形象為BRAVIA提供信任背書，同時讓子品牌建立高端電視定位，符合哪一種品牌策略？", ["混合品牌策略", "聯名品牌策略", "家族品牌策略", "個別品牌策略"], 0, "母品牌提供信任，子品牌建立獨特形象，屬於混合品牌策略。"], ["Azimut Yachts以遊艇休閒體驗、富裕名流與義大利工藝建立品牌定位。哪一項最不可能是其核心定位方向？", ["情境定位", "使用者定位", "功能利益定位", "經濟定位"], 3, "經濟定位強調價格實惠與划算，與豪華遊艇品牌定位不符。"], ["下列何者與「補強性」原則的核心意涵最貼近？", ["各媒體訊息保持相同用語", "確保活動彼此不矛盾", "各手段互補提升效果", "長期維持溝通不間斷"], 2, "補強性是不同溝通手段互相補足、加強，使整體推廣效果更大。"], ["肯德基以低於單點加總的價格推出超值組合餐，刺激消費者點購更多品項，主要對應哪種定價目標？", ["建立品牌形象", "提高市佔率", "利潤最大化", "增加產品多樣性"], 2, "組合餐可刺激購買更多品項，提升總體銷售額與利潤總額，對應利潤最大化。"], ["消費者已充分了解產品資訊，企業設計促購優惠、降低門檻以推動轉換，符合AISAS哪一階段？", ["注意（Attention）", "興趣（Interest）", "行動（Action）", "分享（Share）"], 2, "行動階段的核心是轉換為購買，需要強化誘因與便利性。"], ["下列哪一項最能體現「拍賣定價」的本質？", ["價格依據產品成本設定", "價格依據季節性因素變動", "價格依據顧客會員等級調整", "價格由市場需求與競價結果決定"], 3, "拍賣定價的本質是市場競價，價格隨供需與競價結果變動。"], ["義美食品在既有門市推出燕麥奶新品，進入植物奶市場以滿足健康飲食趨勢，符合哪一策略？", ["市場滲透", "產品開發", "多角化", "市場開發"], 1, "在既有市場／客群中提供新產品，屬於產品開發。"], ["連鎖早餐店推出早餐買漢堡送咖啡，鼓勵顧客增加消費頻率，符合安索夫矩陣哪一策略？", ["市場開發", "產品開發", "市場滲透", "多角化"], 2, "既有市場透過促銷提高銷售率，屬於市場滲透。"], ["五桐號新品上市時透過限時IG濾鏡營造青春感，快速提升曝光度，主要對應AISAS哪一階段？", ["注意（Attention）", "興趣（Interest）", "搜尋（Search）", "分享（Share）"], 0, "IG濾鏡營造話題、吸引目光，屬於注意階段。"], ["「產品線定價」與「配套式定價」的最大差異為何？", ["前者用於不相關商品，後者用於高度同質產品", "前者依靠耗材獲利，後者依靠主商品銷售", "前者依據產品規格差異定價，後者將多項產品組合優惠", "前者以心理定價為核心，後者以成本導向為核心"], 2, "產品線定價依產品規格或層級差異訂價；配套式定價則將多項產品組合優惠。"], ["安索夫成長矩陣中，哪一種策略風險最高但也可能帶來超額利潤？", ["市場滲透", "市場開發", "產品開發", "多角化"], 3, "多角化同時面對新產品與新市場的挑戰，風險最高，但成功時可能創造新優勢。"], ["下列何者不是廣告的功能？", ["清楚傳達產品功能與價格資訊，降低資訊不對稱", "長期一致的訊息溝通，塑造品牌形象", "透過情感訴求影響消費者，促發購買行動", "改善產品品質與製程效率"], 3, "改善產品品質與製程效率屬於研發與生產範疇，不是廣告能直接達成的功能。"], ["企業針對既有顧客推出全新產品，以提升同一市場的消費額，屬於安索夫矩陣哪一策略？", ["多角化", "市場開發", "產品開發", "市場滲透"], 2, "在既有市場推出新產品，屬於產品開發。"], ["展覽會推出限量紀念T-shirt共1,000件，管理層設定至少獲利20萬元，反映哪一種定價導向？", ["目標利潤定價", "心理定價", "競爭定價", "成本導向定價"], 0, "先設定利潤目標，再依成本與預計銷量反推售價，屬於目標利潤定價。"], ["研究者想量化台北市民對高級西餐廳服務態度的整體評價與滿意度，應採用何種研究？", ["探索性研究", "敘述性研究", "因果性研究", "質性研究"], 1, "敘述性研究用來描述群體特徵、態度或行為，並以調查統計呈現整體看法。"], ["東森購物主持人示範多功能拖把吸水效果，觀眾未親自試用卻產生購買意圖，符合哪種消費者學習理論？", ["古典制約", "工具制約", "資訊學習", "觀察學習"], 3, "消費者透過觀察主持人的示範及結果而學習，屬於觀察學習。"], ["小明曾喝過限定櫻花季飲品，數月後看到櫻花圖片便想起味道並產生購買衝動，屬於哪種訊息處理現象？", ["選擇性注意", "選擇性記憶", "選擇性解釋", "月暈效果"], 1, "過去正向經驗在相關刺激出現時被喚起，屬於選擇性記憶。"], ["下列哪一項任務最適合對應「設計行銷活動內容」？", ["收集競爭者資料", "規劃活動主題與素材", "訂定定價策略", "設計KPI表單"], 1, "活動內容設計包括主題發想、內容素材與通路整合。"], ["智慧手環廠商不了解銀髮族需求與使用習慣，應先進行何種研究？", ["因果性研究", "敘述性研究", "探索性研究", "量化研究"], 2, "對研究對象需求缺乏了解時，先以訪談或焦點團體等探索性研究釐清方向。"], ["WorldGym依會員個人目標（減脂、增肌）、使用時間與課程偏好分層，結合哪兩種區隔變數？", ["地理與心理變數", "心理與行為變數", "行為與人口變數", "地理與行為變數"], 1, "個人目標反映心理統計特徵；使用時間與課程偏好屬行為變數。"], ["高認知需求的消費者在購買行為中通常傾向於？", ["快速直觀決策", "尋求簡單口號", "深入蒐集資訊比較", "依賴他人推薦"], 2, "高認知需求者偏好思考與理性分析，會深入蒐集資訊並比較。"], ["消費者價值驅動中，功能驅動的核心關注點是什麼？", ["產品能否滿足情感需求", "產品能否展現社會地位", "產品能否解決問題與提升效率", "產品是否擁有文化意涵"], 2, "功能驅動強調產品實用性、解決問題與提升效率。"], ["廠商標榜世界上最棒的捕鼠器，卻忽略消費者真正追求安心生活，最能形容其行為的是？", ["行銷導向", "行銷近視症", "顧客價值創新", "關係行銷導向"], 1, "行銷近視症是過度專注產品本身，忽略顧客真正想滿足的需求。"], ["華元食品支付費用以取得便利商店貨架空間，屬於哪一種中間商促銷？", ["進貨折讓", "陳列補助", "上架費", "銷售競賽"], 2, "支付上架費以讓商品進入零售通路貨架，屬於上架費。"], ["大賣場購物車投入10元才能解鎖，歸還後退還硬幣，以鼓勵歸還購物車，屬於哪種學習方式？", ["古典制約", "工具制約", "觀察學習", "資訊學習"], 1, "以押金退還作為獎勵，強化歸還行為，屬於工具制約。"], ["下列哪一項特性主要存在於B2C行銷中？", ["明確標價與促銷影響大", "專案報價與多次會議", "長期理性決策", "跨部門共同採購"], 0, "B2C常面對個人消費者，價格標示與促銷對購買決策影響較大。"], ["藥妝店將問卷開放式意見轉為可統計分析的類別變數，屬於資料處理哪一階段？", ["資料清理", "編碼與分類", "資料輸入與整理", "描述統計"], 1, "編碼與分類是將開放式答案轉換成可分析的類別或變數。"], ["家樂福廣告標語「買越多省越多」主要強調哪種價值驅動？", ["經濟驅動", "情感驅動", "知識驅動", "功能驅動"], 0, "訴求價格與效益的平衡，屬於經濟驅動。"], ["文青咖啡館鼓勵顧客在IG打卡分享體驗並贈送小蛋糕，主要依靠哪一種媒體？", ["傳統免費媒體", "傳統付費媒體", "數位自有媒體", "數位分享媒體"], 3, "顧客在社群發布的使用者生成內容，屬於數位分享媒體。"], ["蝦皮提供線上下單付款、門市直接取貨，最主要體現通路哪一項功能？", ["金流", "資訊流", "實體物流", "增加交易成本"], 2, "商品配送至指定門市並讓消費者取貨，屬於實體物流功能。"], ["促銷方式強調消費後可獲得回饋，並用於下次購買，屬於？", ["禮券回饋", "抽獎活動", "贈品促銷", "試用品發送"], 0, "禮券回饋可在下次購買時抵用，與抽獎、贈品或試用品不同。"], ["高鐵依不同時段提供不同票價，離峰早鳥優惠、尖峰維持原價，體現哪一種動態定價策略？", ["差別定價", "使用量定價", "互補產品定價", "心理定價"], 0, "依搭乘時段等條件差異調整價格，屬於差別定價。"], ["BCG矩陣中「高成長市場、低市佔率」的事業單位稱為什麼？", ["明星事業", "問題事業", "金牛事業", "老狗事業"], 1, "高成長但低市佔率、仍需評估投入資源者，稱為問題事業。"], ["光華商場消費者未比較筆電規格，因店員強調「最強效能」「唯一首選」而快速決策，符合哪種消費者特質？", ["高認知需求", "低認知需求", "內控型", "高自我監控者"], 1, "偏好直觀訊息、降低思考成本並快速決策，符合低認知需求特質。"], ["關於價值觀、信念與態度的關係，下列哪一項描述正確？", ["價值觀較態度更容易改變", "信念與價值觀穩定性相同", "態度是價值觀的根本來源", "信念比態度更具長期穩定性"], 3, "一般而言價值觀最穩定，態度較容易改變，信念穩定性通常介於兩者之間；因此信念比態度穩定。"], ["高自我監控者在消費行為上最主要的特徵是什麼？", ["偏好符合自我價值的一致性產品", "容易受內部資訊影響", "善於依場合調整自身形象", "強調掌握自主權"], 2, "高自我監控者會觀察環境與場合，調整行為及形象。"], ["曉鹿鳴樓推動綠色餐飲，建立零碳廚房以減少廚房活動碳排放，最能體現哪種思維？", ["使用進口高檔食材提高品牌形象", "加長營運時間以增加產值", "降低餐點價格吸引更多顧客", "建立零碳廚房，減少廚房活動產碳排放"], 3, "社會行銷導向兼顧企業、顧客與社會／環境利益，降低碳排放符合其精神。"], ["生活型態模型中，「消費者如何分配時間與金錢」屬於哪一項要素？", ["活動（A）", "興趣（I）", "意見（O）", "行為（B）"], 0, "活動（Activities）涵蓋日常活動與時間、金錢的分配方式。"], ["企業推出更高價值及更高價格產品，滿足對品質有更高期待的顧客，稱為哪種產品線延伸？", ["向下延伸", "向上延伸", "雙向延伸", "水平延伸"], 1, "向上延伸是往高端市場推出更高價值與價格的產品。"], ["中華電信跨入智慧家庭與資安服務領域，拓展全新市場，符合安索夫矩陣哪一策略？", ["市場開發", "多角化", "市場滲透", "產品開發"], 1, "以新產品／服務進入新市場領域，屬於多角化。"], ["調查比較年輕世代花式咖啡喝法與年長世代偏好純粹口味，屬於何種研究？", ["探索性研究", "敘述性研究", "因果性研究", "時間序列研究"], 1, "敘述性研究用來衡量並描述不同群體的看法、態度與行為。"], ["朋友聚會在麥當勞與必勝客間選擇，因披薩更適合聚餐氛圍而選必勝客，反映哪一種品牌定位？", ["功能利益定位", "使用者定位", "情境定位", "競爭者定位"], 2, "必勝客將品牌與聚餐、分享的使用情境連結，屬於情境定位。"], ["鄧白氏定期出版商業徵信資訊報告書，屬於哪一種公共關係管道？", ["活動舉辦與贊助", "出版品製作", "公共報導", "話題行銷"], 1, "定期出版報告書傳遞資訊，屬於出版品製作。"], ["根據台灣行銷科學學會的定義，「行銷」的核心本質是什麼？", ["品牌建立", "價值交換", "產品設計", "顧客關係管理"], 1, "行銷的核心在於交換與交易，也就是價值交換的過程。"], ["下列何者為STP三步驟與其對應說明的正確配對？", ["Segmentation－選擇最具潛力的客群", "Targeting－劃分不同顧客特性群體", "Positioning－創造品牌差異化形象", "Positioning－根據銷售業績調整產品數量"], 2, "Segmentation是市場區隔、Targeting是選擇目標市場、Positioning是建立差異化的心智印象。"], ["全聯透過會員資料將消費者分為小家庭、熟齡族與單身上班族，對應STP哪一階段？", ["市場定位（P）", "市場區隔（S）", "選擇目標市場（T）", "價格策略設計"], 1, "依消費者特徵劃分不同群體，屬於市場區隔（Segmentation）。"]];
+const letters=["A","B","C","D"];let answers=Array(questions.length).fill(null),locked=false;
+const quiz=document.getElementById("quiz");
+function render(){
+ quiz.innerHTML="";
+ questions.forEach((q,i)=>{
+  const card=document.createElement("section");card.className="question";card.id="q"+i;
+  const head=document.createElement("div");head.className="qhead";head.innerHTML=`<span>第 ${i+1} 題</span><span>單選題</span>`;
+  const title=document.createElement("h2");title.textContent=q[0];
+  card.append(head,title);
+  q[1].forEach((opt,j)=>{
+   const label=document.createElement("label");label.className="option";label.dataset.index=j;
+   const radio=document.createElement("input");radio.type="radio";radio.name="q"+i;radio.value=j;radio.checked=answers[i]===j;radio.disabled=locked;
+   radio.addEventListener("change",()=>{answers[i]=j;updateCard(i);updateProgress();});
+   const txt=document.createElement("span");txt.textContent=`${letters[j]}. ${opt}`;
+   label.append(radio,txt);card.append(label);
+  });
+  const fb=document.createElement("div");fb.className="feedback";fb.id="fb"+i;card.append(fb);quiz.append(card);
+  if(answers[i]!==null)updateCard(i);
+ });
+ updateProgress();
+}
+function updateCard(i){
+ const q=questions[i],ans=answers[i],correct=q[2],card=document.getElementById("q"+i),fb=document.getElementById("fb"+i);
+ card.querySelectorAll(".option").forEach((el,j)=>{el.classList.toggle("correct",j===correct);el.classList.toggle("wrong",ans===j&&ans!==correct);});
+ fb.className="feedback show "+(ans===correct?"good":"bad");
+ fb.innerHTML=`<strong>${ans===correct?"答對了！":"答錯了！正確答案是 "+letters[correct]+"："+q[1][correct]}</strong><span>${q[3]}</span>`;
+}
+function updateProgress(){let n=answers.filter(x=>x!==null).length;document.getElementById("count").textContent=`已作答 ${n} / 50 題`;document.getElementById("bar").style.width=(n/50*100)+"%";}
+function finish(){
+ let n=answers.filter(x=>x!==null).length;if(n<50&&!confirm(`目前只作答 ${n} 題，仍要先看成績嗎？未作答題目不計分。`))return;
+ let correct=answers.reduce((s,a,i)=>s+(a===questions[i][2]?1:0),0);
+ document.getElementById("score").textContent=`${correct} / 50 分`;
+ document.getElementById("summary").textContent=`已作答 ${n} 題｜答對 ${correct} 題｜答錯 ${answers.filter((a,i)=>a!==null&&a!==questions[i][2]).length} 題｜未作答 ${50-n} 題。`;
+ document.getElementById("result").style.display="block";document.getElementById("result").scrollIntoView({behavior:"smooth"});
+}
+function exportCSV(){
+ const rows=[["班級",document.getElementById("className").value],["學號",document.getElementById("studentId").value],["姓名",document.getElementById("studentName").value],[],["題號","作答","正確答案","結果","解析"]];
+ questions.forEach((q,i)=>rows.push([i+1,answers[i]===null?"未作答":letters[answers[i]]+" "+q[1][answers[i]],letters[q[2]]+" "+q[1][q[2]],answers[i]===null?"未作答":answers[i]===q[2]?"答對":"答錯",q[3]]));
+ const csv="\\ufeff"+rows.map(r=>r.map(v=>`"${String(v??"").replaceAll('"','""')}"`).join(",")).join("\\r\\n");
+ const a=document.createElement("a"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.href=url;a.download="TIMS行銷企劃模擬測驗作答紀錄.csv";a.click();URL.revokeObjectURL(url);
+}
+document.getElementById("finish").onclick=finish;
+document.getElementById("reset").onclick=()=>{if(confirm("確定清除目前答案並重新測驗？")){answers=Array(50).fill(null);locked=false;document.getElementById("result").style.display="none";render();window.scrollTo({top:0,behavior:"smooth"});}};
+document.getElementById("reviewToggle").onclick=()=>{const r=document.getElementById("review");r.style.display=r.style.display==="none"?"block":"none";r.innerHTML=questions.map((q,i)=>answers[i]!==q[2]?`<div class="review-item"><b>第${i+1}題｜${answers[i]===null?"未作答":"你的答案："+letters[answers[i]]}</b><div>正確答案：${letters[q[2]]} ${q[1][q[2]]}</div><div class="small">${q[3]}</div></div>`:"").join("")||"全部答對，太棒了！";};
+document.getElementById("print").onclick=()=>window.print();
+document.getElementById("export").onclick=exportCSV;
+render();
+</script></body></html>
